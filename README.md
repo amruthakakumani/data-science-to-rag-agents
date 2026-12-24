@@ -6,8 +6,8 @@ Two tracks, built up one small step at a time from plain Python to an AI agent. 
 |---|---|---|---|
 | 1 | [Explore the data](01_explore_the_data) | | "Always yes" scores 55.2% |
 | 2 | | [Keyword search](02_keyword_search) | Right abstract first 88.4% of the time |
-| 3 | | TF-IDF search from scratch | |
-| 4 | First answer classifier: logistic regression | | |
+| 3 | | [TF-IDF search from scratch](03_tfidf_search) | Rare-word weighting helps, counting repeats hurts |
+| 4 | [First answer classifier](04_first_classifier) | | 54.5% on new questions, barely above "always yes" (52.5%) |
 | 5 | Train/test splits and cross-validation | | |
 | 6 | | BM25 search from scratch | |
 | 7 | Confidence intervals and significance tests | | |
@@ -22,12 +22,15 @@ Steps without a link are not built yet. The finished version of this path is [pu
 
 ## Run it
 
-Steps 1 and 2 need only Python 3.10 or later. The data downloads on first use.
+Steps 1 to 3 need only Python 3.10 or later. Step 4 adds NumPy. The data downloads on first use.
 
 ```bash
 python 01_explore_the_data/explore.py
 python 02_keyword_search/search.py
-pip install -r requirements.txt && pytest
+python 03_tfidf_search/search.py
+pip install -r requirements.txt
+python 04_first_classifier/classify.py
+pytest
 ```
 
 Data: PubMedQA (Jin et al., 2019), MIT licence.
