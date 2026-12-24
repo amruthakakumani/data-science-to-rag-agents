@@ -1,6 +1,8 @@
-# From Data Science to RAG Agents
+# RAG from First Principles: Statistics, Search and Agents on Medical Questions
 
 Two tracks, built up one small step at a time from plain Python to an AI agent. Every step uses the same 1,000 medical research questions, so each result can be compared with the one before.
+
+**Who it is for:** anyone deciding whether a complex search or AI method is worth its cost over a simple one.
 
 | Step | Data science | RAG and agents | Result |
 |---|---|---|---|
