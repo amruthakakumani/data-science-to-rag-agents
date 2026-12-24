@@ -1,6 +1,8 @@
 import importlib.util
 from pathlib import Path
 
+import numpy as np
+
 
 def step(path):
     spec = importlib.util.spec_from_file_location(Path(path).stem, Path(__file__).parent / path)
@@ -31,3 +33,18 @@ def test_tfidf_ignores_words_found_everywhere():
     assert idf["the"] == 0 and idf["cat"] > 0
     assert tfidf.similarity(tfidf.vector("the cat", idf), tfidf.vector("cat", idf)) == 1
     assert tfidf.recall(["the dog", "the cat"], documents, ks=(1, 2)) == {1: 0, 2: 1}
+
+
+def test_classifier_learns_an_easy_pattern():
+    classifier = step("04_first_classifier/classify.py")
+    texts = {"yes": "improved strongly", "no": "failed badly", "maybe": "unclear mixed"}
+    rows = [
+        {"question": "q", "abstract": texts[label], "answer": label}
+        for label in classifier.LABELS * 20
+    ]
+    assert classifier.run(rows, n_test=15)["test accuracy"] == 1
+
+
+def test_softmax_gives_probabilities_even_for_huge_scores():
+    p = step("04_first_classifier/classify.py").softmax(np.array([[1000.0, 0.0]]))
+    assert np.allclose(p, [[1, 0]])
