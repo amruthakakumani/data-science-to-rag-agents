@@ -1,0 +1,33 @@
+# From Data Science to RAG Agents
+
+Two tracks, built up one small step at a time from plain Python to an AI agent. Every step uses the same 1,000 medical research questions, so each result can be compared with the one before.
+
+| Step | Data science | RAG and agents | Result |
+|---|---|---|---|
+| 1 | [Explore the data](01_explore_the_data) | | "Always yes" scores 55.2% |
+| 2 | | [Keyword search](02_keyword_search) | Right abstract first 88.4% of the time |
+| 3 | | TF-IDF search from scratch | |
+| 4 | First answer classifier: logistic regression | | |
+| 5 | Train/test splits and cross-validation | | |
+| 6 | | BM25 search from scratch | |
+| 7 | Confidence intervals and significance tests | | |
+| 8 | | Splitting documents into chunks | |
+| 9 | | Embeddings and vector search | |
+| 10 | Error analysis: where and why models fail | | |
+| 11 | | First RAG pipeline: retrieve, then answer | |
+| 12 | | First agent: a model that chooses its own tools | |
+| 13 | Evaluating an agent against the baselines | | |
+
+Steps without a link are not built yet. The finished version of this path is [pubmed-evidence-agent](https://github.com/amruthakakumani/pubmed-evidence-agent).
+
+## Run it
+
+Steps 1 and 2 need only Python 3.10 or later. The data downloads on first use.
+
+```bash
+python 01_explore_the_data/explore.py
+python 02_keyword_search/search.py
+pip install -r requirements.txt && pytest
+```
+
+Data: PubMedQA (Jin et al., 2019), MIT licence.
