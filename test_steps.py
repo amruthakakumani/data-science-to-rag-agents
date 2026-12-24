@@ -22,3 +22,12 @@ def test_search_ranks_by_shared_words():
     documents = ["cats and dogs", "aspirin and stroke risk"]
     assert search.rank("Does aspirin lower stroke risk?", documents) == [1, 0]
     assert search.recall_at(1, ["dogs", "aspirin"], documents) == 1
+
+
+def test_tfidf_ignores_words_found_everywhere():
+    tfidf = step("03_tfidf_search/search.py")
+    documents = ["the cat", "the dog"]
+    idf = tfidf.rarity(documents)
+    assert idf["the"] == 0 and idf["cat"] > 0
+    assert tfidf.similarity(tfidf.vector("the cat", idf), tfidf.vector("cat", idf)) == 1
+    assert tfidf.recall(["the dog", "the cat"], documents, ks=(1, 2)) == {1: 0, 2: 1}
