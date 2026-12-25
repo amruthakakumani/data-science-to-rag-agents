@@ -10,7 +10,7 @@ Two tracks, built up one small step at a time from plain Python to an AI agent. 
 | 2 | | [Keyword search](02_keyword_search) | Right abstract first 88.4% of the time |
 | 3 | | [TF-IDF search from scratch](03_tfidf_search) | Rare-word weighting helps, counting repeats hurts |
 | 4 | [First answer classifier](04_first_classifier) | | 54.5% on new questions, barely above "always yes" (52.5%) |
-| 5 | Train/test splits and cross-validation | | |
+| 5 | [Cross-validation](05_cross_validation) | | In progress: plan written, no results yet |
 | 6 | | BM25 search from scratch | |
 | 7 | Confidence intervals and significance tests | | |
 | 8 | | Splitting documents into chunks | |
