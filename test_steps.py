@@ -48,3 +48,28 @@ def test_classifier_learns_an_easy_pattern():
 def test_softmax_gives_probabilities_even_for_huge_scores():
     p = step("04_first_classifier/classify.py").softmax(np.array([[1000.0, 0.0]]))
     assert np.allclose(p, [[1, 0]])
+
+
+def test_folds_test_every_item_once_and_never_train_on_it():
+    labels = ["yes"] * 55 + ["no"] * 34 + ["maybe"] * 12
+    tested = []
+    for training, test in step("05_cross_validation/folds.py").splits(labels, k=5, seed=1):
+        assert not set(training) & set(test)
+        assert len(training) + len(test) == len(labels)
+        tested += test.tolist()
+    assert sorted(tested) == list(range(len(labels)))
+
+
+def test_folds_have_equal_sizes_and_the_same_answer_mix():
+    labels = np.array(["yes"] * 55 + ["no"] * 34 + ["maybe"] * 12)
+    fold = step("05_cross_validation/folds.py").make_folds(labels, k=5, seed=1)
+    for group in [fold, *(fold[labels == answer] for answer in ("yes", "no", "maybe"))]:
+        sizes = np.bincount(group, minlength=5)
+        assert sizes.max() - sizes.min() <= 1
+
+
+def test_folds_change_with_the_seed_and_repeat_for_the_same_seed():
+    make_folds = step("05_cross_validation/folds.py").make_folds
+    labels = ["yes", "no"] * 50
+    assert (make_folds(labels, 5, seed=1) == make_folds(labels, 5, seed=1)).all()
+    assert (make_folds(labels, 5, seed=1) != make_folds(labels, 5, seed=2)).any()
