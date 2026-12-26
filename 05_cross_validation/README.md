@@ -1,6 +1,6 @@
 # Step 5: Cross-validation
 
-**Status: in progress.** This plan was written before running the experiment. Results will be added below it, and anything decided later will be labelled exploratory.
+**Status: in progress.** Part A is done, Part B is not. The plan was written before running the experiment, and the results are below it. Anything decided later will be labelled exploratory.
 
 **Question:** Step 4 scored 54.5% on one random set of 200 questions. How much of that was luck of the draw?
 
@@ -32,3 +32,31 @@ Cut the questions into 5 equal parts, called folds. Train on 4, test on the fift
 
 - The 200 questions were already scored once in Step 4, so they are not completely fresh.
 - Scores from repeated folds share training data, so they are not independent. Their spread describes how much results move; it is not a confidence interval. Step 7 covers those.
+
+## Results, Part A: luck of the draw
+
+```bash
+python 05_cross_validation/cross_validate.py   # about 1 to 2 minutes on 4 cores
+```
+
+| Over 50 folds of 160 questions | Average | Lowest | Highest |
+|---|---|---|---|
+| Classifier accuracy | 56.2% | 52.5% | 59.4% |
+| Always answering "yes" | 55.9% | 55.6% | 56.2% |
+| **Classifier minus baseline** | **+0.3 points** | −3.1 | +3.7 |
+
+| Recall for each answer | Average | Lowest | Highest |
+|---|---|---|---|
+| yes | 96.3% | 93.3% | 100% |
+| no | 7.0% | 0% | 14.5% |
+| maybe | 0% | 0% | 0% |
+
+**What it shows**
+
+- **The expectation held.** The best and worst folds differ by 6.9 points, more than the 5 predicted, though the model and its settings never changed.
+- **Step 4's small lead looks like luck.** It beat the baseline by 2.0 points on its one split. Here the average lead is 0.3 points, and the classifier wins in only 24 of 50 folds.
+- **It has learned to say "yes".** It finds 7% of the "no" answers and never finds a "maybe".
+
+**Weakness:** the spread describes how much results move. It is not a confidence interval, because the folds share training data.
+
+**Next:** Part B tries four penalty strengths, to see if the weak score comes from memorising or from the words themselves.
