@@ -73,3 +73,26 @@ def test_folds_change_with_the_seed_and_repeat_for_the_same_seed():
     labels = ["yes", "no"] * 50
     assert (make_folds(labels, 5, seed=1) == make_folds(labels, 5, seed=1)).all()
     assert (make_folds(labels, 5, seed=1) != make_folds(labels, 5, seed=2)).any()
+
+
+def test_step_4_test_questions_stay_out_of_cross_validation():
+    rows = list(range(1000))
+    order = np.random.default_rng(0).permutation(1000)  # the split Step 4 makes
+    kept = step("05_cross_validation/cross_validate.py").development_rows(rows)
+    assert len(kept) == 800
+    assert not set(kept) & set(order[:200].tolist())
+
+
+def test_fold_scores_use_training_texts_only_and_match_a_hand_count(monkeypatch):
+    cross_validate = step("05_cross_validation/cross_validate.py")
+    seen = []
+    rarity = cross_validate.rarity
+    monkeypatch.setattr(cross_validate, "rarity", lambda texts: seen.extend(texts) or rarity(texts))
+    words = {"yes": "improved strongly", "no": "failed badly", "maybe": "unclear mixed"}
+    answers = ["yes", "yes", "no", "maybe"] * 6
+    texts = [f"{words[a]} study{i}" for i, a in enumerate(answers)]
+    y = np.array([cross_validate.LABELS.index(a) for a in answers])
+    result = cross_validate.score_fold(texts, y, np.arange(16), np.arange(16, 24))
+    assert seen == texts[:16]
+    assert result["accuracy"] == 1 and result["baseline"] == 0.5 and result["gain"] == 0.5
+    assert result["recall"] == {"yes": 1, "no": 1, "maybe": 1}
