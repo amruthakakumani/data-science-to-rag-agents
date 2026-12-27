@@ -96,3 +96,38 @@ def test_fold_scores_use_training_texts_only_and_match_a_hand_count(monkeypatch)
     assert seen == texts[:16]
     assert result["accuracy"] == 1 and result["baseline"] == 0.5 and result["gain"] == 0.5
     assert result["recall"] == {"yes": 1, "no": 1, "maybe": 1}
+
+
+def test_compact_vectors_give_the_same_predictions():
+    part_b = step("05_cross_validation/choose_penalty.py")
+    rng = np.random.default_rng(0)
+    x_train, x_test, y = rng.random((30, 200)), rng.random((10, 200)), np.arange(30) % 3
+    small_train, small_test = part_b.compact(x_train, x_test)
+    assert small_train.shape == (30, 30)
+    full, small = (part_b.train(x, y, steps=50, rate=0.1) for x in (x_train, small_train))
+    assert np.allclose(x_test @ full[0] + full[1], small_test @ small[0] + small[1])
+
+
+def test_choice_is_the_best_average_and_ties_go_to_the_stronger_penalty():
+    choose = step("05_cross_validation/choose_penalty.py").choose
+    rows = [{"penalty": p, "accuracy": a} for p, a in [(0.01, 0.6), (0.1, 0.6), (1, 0.5)]]
+    assert choose(rows) == 0.1
+
+
+def test_final_test_scores_only_the_questions_step_4_held_back(monkeypatch):
+    part_b = step("05_cross_validation/choose_penalty.py")
+    words = {"yes": "improved strongly", "no": "failed badly", "maybe": "unclear mixed"}
+    rows = [
+        {"question": f"q{i}", "abstract": words[a], "answer": a}
+        for i, a in enumerate(["yes", "yes", "no", "maybe"] * 10)
+    ]
+    held_back = np.random.default_rng(0).permutation(40)[:10]
+    seen = []
+    prepare = part_b.prepare
+    monkeypatch.setattr(
+        part_b, "prepare", lambda t, train, test: seen.append(test) or prepare(t, train, test)
+    )
+    result = part_b.final_test(rows, penalty=0.001, n_test=10)
+    assert len(seen) == 1 and seen[0].tolist() == held_back.tolist()
+    assert result["accuracy"] == 1
+    assert sum(result["predictions"].values()) == 10
