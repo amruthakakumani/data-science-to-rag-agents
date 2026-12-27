@@ -12,6 +12,11 @@ from cross_validate import LABELS, development_rows, load, rarity, splits, to_ma
 
 PENALTIES = [0.0001, 0.001, 0.01, 0.1]
 
+# Step 4 takes 300 steps of size 5. With the two strongest penalties that is too
+# big a step: the model jumps between "always yes" and "always no" and never
+# settles. Smaller steps, and more of them, let every penalty finish training.
+RATE, STEPS = 2.5, 3000
+
 
 def prepare(texts, training, test):
     """Word vectors for both parts, using word rarities from the training part only."""
@@ -36,23 +41,23 @@ def accuracy(model, x, y):
 
 def score_shuffle(job):
     """For each fold: the baseline, then training and test accuracy per penalty."""
-    texts, y, k, seed, penalties, steps = job
+    texts, y, k, seed, penalties = job
     folds = []
     for training, test in splits(y, k, seed):
         x_train, x_test = compact(*prepare(texts, training, test))
         scores = []
         for penalty in penalties:
-            model = train(x_train, y[training], steps=steps, penalty=penalty)
+            model = train(x_train, y[training], STEPS, RATE, penalty)
             scores.append([accuracy(model, x_train, y[training]), accuracy(model, x_test, y[test])])
         baseline = (y[test] == np.bincount(y[training]).argmax()).mean()
         folds.append((float(baseline), scores))
     return folds
 
 
-def cross_validate(texts, y, k=5, shuffles=10, penalties=PENALTIES, steps=300):
+def cross_validate(texts, y, k=5, shuffles=10, penalties=PENALTIES):
     """One row per penalty, averaged over every fold of every shuffle."""
     with ProcessPoolExecutor() as pool:
-        jobs = [(texts, y, k, seed, penalties, steps) for seed in range(shuffles)]
+        jobs = [(texts, y, k, seed, penalties) for seed in range(shuffles)]
         folds = [fold for part in pool.map(score_shuffle, jobs) for fold in part]
     baseline = np.array([b for b, _ in folds])
     scores = np.array([s for _, s in folds])
@@ -77,8 +82,8 @@ def final_test(rows, penalty, n_test=200, seed=0):
     order = np.random.default_rng(seed).permutation(len(rows))
     test, training = order[:n_test], order[n_test:]
     texts, y = texts_and_answers(rows)
-    x_train, x_test = prepare(texts, training, test)
-    model = train(x_train, y[training], penalty=penalty)
+    x_train, x_test = compact(*prepare(texts, training, test))
+    model = train(x_train, y[training], STEPS, RATE, penalty)
     predicted = (x_test @ model[0] + model[1]).argmax(axis=1)
     return {
         "accuracy": float((predicted == y[test]).mean()),
@@ -97,4 +102,5 @@ if __name__ == "__main__":
     results = cross_validate(*texts_and_answers(development_rows(data)))
     chosen = choose(results)
     print(json.dumps({"cross-validation": results, "chosen": chosen}, indent=2))
-    print(json.dumps({"final test": final_test(data, chosen)}, indent=2))
+    if "--final-test" in sys.argv:
+        print(json.dumps({"final test": final_test(data, chosen)}, indent=2))

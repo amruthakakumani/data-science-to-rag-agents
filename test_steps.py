@@ -131,3 +131,16 @@ def test_final_test_scores_only_the_questions_step_4_held_back(monkeypatch):
     assert len(seen) == 1 and seen[0].tolist() == held_back.tolist()
     assert result["accuracy"] == 1
     assert sum(result["predictions"].values()) == 10
+
+
+def test_training_settles_even_with_the_strongest_penalty():
+    """Held back this hard, a model should fall back to the most common answer."""
+    part_b = step("05_cross_validation/choose_penalty.py")
+    y = np.repeat([0, 1, 2], [55, 34, 11])
+    x = np.random.default_rng(0).random((100, 20))
+    x /= np.linalg.norm(x, axis=1, keepdims=True)  # length 1, like the word vectors
+    models = [part_b.train(x, y, steps, part_b.RATE, 0.1) for steps in (part_b.STEPS, part_b.STEPS + 1)]
+    assert np.allclose(models[0][0], models[1][0]) and np.allclose(models[0][1], models[1][1])
+    assert ((x @ models[0][0] + models[0][1]).argmax(axis=1) == 0).all()
+    old = [part_b.train(x, y, steps, 5.0, 0.1) for steps in (300, 301)]
+    assert not np.allclose(old[0][1], old[1][1])  # Step 4's step size keeps jumping
