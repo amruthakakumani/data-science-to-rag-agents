@@ -144,3 +144,28 @@ def test_training_settles_even_with_the_strongest_penalty():
     assert ((x @ models[0][0] + models[0][1]).argmax(axis=1) == 0).all()
     old = [part_b.train(x, y, steps, 5.0, 0.1) for steps in (300, 301)]
     assert not np.allclose(old[0][1], old[1][1])  # Step 4's step size keeps jumping
+
+
+def test_bm25_matches_a_score_worked_out_by_hand():
+    bm25 = step("06_bm25/search.py").BM25(["cat cat dog", "dog"], k1=1.5, b=0.75)
+    # "cat" is in 1 of 2 documents: rarity = ln(1 + 1.5 / 1.5) = ln 2.
+    # Its document has 3 words against an average of 2: size = 0.25 + 0.75 * 1.5 = 1.375.
+    # Two mentions are worth 2 * 2.5 / (2 + 1.5 * 1.375).
+    expected = np.log(2) * 5 / 4.0625
+    assert np.allclose(bm25.scores("Cat?"), [expected, 0])
+    assert bm25.rank("cat") == [0, 1]
+
+
+def test_bm25_repeats_add_less_each_time_and_level_off():
+    repeats = step("06_bm25/search.py").repeats
+    worth = [repeats(n, 100, 100, k1=1.5, b=0.75) for n in (1, 2, 3, 1000)]
+    assert np.isclose(worth[0], 1)
+    assert worth[1] - worth[0] > worth[2] - worth[1] > 0
+    assert 2.49 < worth[3] < 2.5
+
+
+def test_bm25_settings_switch_repeats_and_length_off():
+    repeats = step("06_bm25/search.py").repeats
+    assert repeats(1, 50, 100, k1=0, b=0.75) == repeats(9, 500, 100, k1=0, b=0.75) == 1
+    assert repeats(3, 50, 100, k1=1.5, b=0) == repeats(3, 500, 100, k1=1.5, b=0)
+    assert repeats(3, 50, 100, k1=1.5, b=1) > repeats(3, 500, 100, k1=1.5, b=1)
