@@ -169,3 +169,25 @@ def test_bm25_settings_switch_repeats_and_length_off():
     assert repeats(1, 50, 100, k1=0, b=0.75) == repeats(9, 500, 100, k1=0, b=0.75) == 1
     assert repeats(3, 50, 100, k1=1.5, b=0) == repeats(3, 500, 100, k1=1.5, b=0)
     assert repeats(3, 50, 100, k1=1.5, b=1) > repeats(3, 500, 100, k1=1.5, b=1)
+
+
+def test_place_counts_better_documents_and_earlier_ties():
+    place = step("06_bm25/compare.py").place
+    assert [place([5, 9, 5, 1], i) for i in range(4)] == [2, 1, 3, 4]
+
+
+def test_comparison_repeats_the_earlier_steps():
+    compare = step("06_bm25/compare.py")
+    documents = ["cat cat dog", "dog fish", "fish bird bird", "bird cat cat cat"]
+    questions = ["dog cat", "a fish", "bird", "fish bird"]
+    shared = compare.shared_words(questions, documents)
+    tfidf = compare.tfidf(questions, documents)
+    old_shared = step("02_keyword_search/search.py").recall_at
+    old_tfidf = step("03_tfidf_search/search.py").recall(questions, documents, (1, 2, 3))
+    for k in (1, 2, 3):
+        assert compare.recall(shared, k) == old_shared(k, questions, documents)
+        assert compare.recall(tfidf, k) == old_tfidf[k]
+
+
+def test_wins_counts_questions_that_only_one_method_gets_right():
+    assert step("06_bm25/compare.py").wins([1, 1, 1, 4, 2], [1, 3, 2, 1, 9]) == (2, 1)
