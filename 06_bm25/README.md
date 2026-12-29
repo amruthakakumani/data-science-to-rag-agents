@@ -30,6 +30,8 @@ BM25 scores each word that the question and an abstract share, then adds the sco
 **Part B, what each setting does.** Following Step 5, choose on one half of the questions and check on the other half. Try every pair of `k1` in 0, 0.5, 1.5, 3 and 10 with `b` in 0, 0.25, 0.5, 0.75 and 1. Take the pair with the best recall@1 on the first 500 questions, then score it once on the other 500, next to the usual settings.
 *Expectation:* the chosen pair beats the usual settings by less than 1 point on the second half.
 
+*Added on 29 December, after Part A and before running Part B:* if several pairs tie, take the one closest to the usual settings, counted in steps along the two lists. The code is in [choose_settings.py](choose_settings.py).
+
 **Known limits, stated in advance**
 
 - The [finished version](https://github.com/amruthakakumani/pubmed-evidence-agent) of this path already reports 0.947 for BM25 on these questions. It splits abstracts into sections and drops common words, which this step does not, so the numbers may differ. The expectations above were still written knowing it.

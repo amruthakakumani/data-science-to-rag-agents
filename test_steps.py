@@ -191,3 +191,24 @@ def test_comparison_repeats_the_earlier_steps():
 
 def test_wins_counts_questions_that_only_one_method_gets_right():
     assert step("06_bm25/compare.py").wins([1, 1, 1, 4, 2], [1, 3, 2, 1, 9]) == (2, 1)
+
+
+def test_settings_are_chosen_without_seeing_the_second_half(monkeypatch):
+    part_b = step("06_bm25/choose_settings.py")
+    documents = [f"topic{i} " + "filler " * i for i in range(8)]
+    questions = [f"about topic{i}" for i in range(8)]
+    seen = []
+    score = part_b.score_settings
+    monkeypatch.setattr(
+        part_b, "score_settings", lambda q, d, s: seen.append((q, len(d), len(s))) or score(q, d, s)
+    )
+    result = part_b.run(questions, documents, half=4)
+    assert seen == [(questions[:4], 8, 25)]  # half the questions, but every document
+    assert result["chosen on second half"] == result["usual on second half"] == 1
+    assert result["won and lost"] == (0, 0)
+
+
+def test_tied_settings_go_to_the_pair_nearest_the_usual_one():
+    choose = step("06_bm25/choose_settings.py").choose
+    assert choose({(0, 0): 0.9, (1.5, 0.5): 0.9, (10, 1): 0.8}) == (1.5, 0.5)
+    assert choose({(0, 0): 0.91, (1.5, 0.75): 0.9}) == (0, 0)
