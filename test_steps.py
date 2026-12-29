@@ -1,4 +1,5 @@
 import importlib.util
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -195,6 +196,7 @@ def test_wins_counts_questions_that_only_one_method_gets_right():
 
 def test_settings_are_chosen_without_seeing_the_second_half(monkeypatch):
     part_b = step("06_bm25/choose_settings.py")
+    monkeypatch.setitem(sys.modules, "choose_settings", part_b)  # worker processes look it up
     documents = [f"topic{i} " + "filler " * i for i in range(8)]
     questions = [f"about topic{i}" for i in range(8)]
     seen = []
