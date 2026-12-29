@@ -1,6 +1,6 @@
 # Step 6: BM25 search
 
-**Status: in progress.** This plan was written before running BM25 in this project. Results will be added below it, and anything decided later will be labelled exploratory.
+**Status: in progress.** Part A is done, and Part B comes next. The plan below was written before running BM25 in this project.
 
 **Question:** Step 3 found that counting repeated words hurts search. Does it still hurt if each extra repeat counts for less?
 
@@ -35,3 +35,26 @@ BM25 scores each word that the question and an abstract share, then adds the sco
 - The [finished version](https://github.com/amruthakakumani/pubmed-evidence-agent) of this path already reports 0.947 for BM25 on these questions. It splits abstracts into sections and drops common words, which this step does not, so the numbers may differ. The expectations above were still written knowing it.
 - Each question was written from its own abstract, which makes keyword search look better than it would on real questions.
 - With 500 questions in each half, 1 point is only 5 questions. Whether a gap that small is luck is a question for Step 7.
+
+## Part A results: the usual settings
+
+```bash
+python 06_bm25/compare.py   # about 10 seconds
+```
+
+| Search | Recall@1 | Recall@5 | Only BM25 right | Only this one right |
+|---|---|---|---|---|
+| **BM25** | **0.952** | **0.983** | | |
+| Step 2: count shared words | 0.884 | 0.947 | 79 | 11 |
+| Step 3: TF-IDF | 0.865 | 0.972 | 93 | 6 |
+| Step 3: best mix (rarity and length, no repeats) | 0.937 | 0.974 | 30 | 15 |
+
+"Right" means the question's own abstract came first. The last two columns count questions where one search was right and the other was not.
+
+**The expectation held.** BM25 beat TF-IDF by 8.7 points and finished within 2 points of Step 3's best mix, 1.5 points above it.
+
+**What it shows**
+
+- **Repeats can be used without the harm seen in Step 3.** TF-IDF counts every repeat in full and scored 0.865. BM25 also counts repeats, but lets them level off, and scored 0.952.
+- **It does not yet show that levelling off is the reason.** BM25 also handles length and rarity differently from TF-IDF. Part B changes the settings one at a time to look at this.
+- **The lead over the best mix is small.** It comes from 30 questions won and 15 lost. BM25 is not better on every question, and Step 7 will check whether a gap like this could be luck.
