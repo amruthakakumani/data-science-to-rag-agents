@@ -11,7 +11,7 @@ Two tracks, built up one small step at a time from plain Python to an AI agent. 
 | 3 | | [TF-IDF search from scratch](03_tfidf_search) | Rare-word weighting helps, counting repeats hurts |
 | 4 | [First answer classifier](04_first_classifier) | | 54.5% on new questions, barely above "always yes" (52.5%) |
 | 5 | [Cross-validation](05_cross_validation) | | Over 50 splits, even the best setting beats "always yes" by only 0.2 points |
-| 6 | | [BM25 search from scratch](06_bm25) | In progress: 95.2% with the usual settings, and tuning them made new questions worse |
+| 6 | | [BM25 search from scratch](06_bm25) | Right abstract first 95.2% of the time, the best so far. Tuning its settings did not help |
 | 7 | Confidence intervals and significance tests | | |
 | 8 | | Splitting documents into chunks | |
 | 9 | | Embeddings and vector search | |

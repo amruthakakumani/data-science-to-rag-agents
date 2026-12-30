@@ -1,6 +1,8 @@
 # Step 6: BM25 search
 
-**Status: in progress.** Parts A and B are done. A check on how lucky the split was comes next. The plan below was written before running BM25 in this project.
+**Answer:** no. Once extra repeats count for less, search gets better: the right abstract comes first 95.2% of the time, against 86.5% for TF-IDF. Tuning BM25's settings on these questions did not help, so the usual ones are kept.
+
+The plan below was written before running BM25 in this project.
 
 **Question:** Step 3 found that counting repeated words hurts search. Does it still hurt if each extra repeat counts for less?
 
@@ -13,6 +15,8 @@ BM25 scores each word that the question and an abstract share, then adds the sco
 1. **Rarity**, as in Step 3: rare words count for more.
 2. **Repeats that level off.** The second mention of a word adds less than the first, and the tenth adds almost nothing. The setting `k1` controls how quickly this happens. At 0, repeats are ignored.
 3. **Length.** A long abstract mentions more words by chance, so its repeats count for less. The setting `b` controls how much, from 0 (not at all) to 1 (fully).
+
+The formula comes from Robertson, Walker, Jones, Hancock-Beaulieu and Gatford, [Okapi at TREC-3](https://www.microsoft.com/en-us/research/publication/okapi-at-trec-3) (1994). They already used values of `b` around 0.75. The rarity formula here is a common later version that never goes below zero.
 
 ## Plan
 
@@ -113,3 +117,13 @@ Decided after seeing Part B, so this is a check and not part of the plan. It rep
 - **The usual settings are already close to the best here.** On all 1,000 questions they score 0.952. The best of the 25 pairs scores 0.953, which is 1 question more.
 
 The 1,000 splits reuse the same 1,000 questions, so they are not 1,000 separate experiments. They show how much the split matters, not how BM25 would do on new data.
+
+## Weakness
+
+- BM25 only matches exact words. If the question says "heart attack" and the abstract says "myocardial infarction", it finds nothing in common.
+- Every question was written from its own abstract, so they share words. Real questions would be harder.
+- Several gaps here are only a few questions wide. Nothing in this step says which of them could be luck.
+
+## Next
+
+Step 7 introduces confidence intervals and significance tests, and goes back over Steps 2 to 6 to see which differences hold up.
