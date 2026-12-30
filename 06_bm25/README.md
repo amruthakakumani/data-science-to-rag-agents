@@ -1,6 +1,6 @@
 # Step 6: BM25 search
 
-**Status: in progress.** Part A is done, and Part B comes next. The plan below was written before running BM25 in this project.
+**Status: in progress.** Parts A and B are done. A check on how lucky the split was comes next. The plan below was written before running BM25 in this project.
 
 **Question:** Step 3 found that counting repeated words hurts search. Does it still hurt if each extra repeat counts for less?
 
@@ -60,3 +60,37 @@ python 06_bm25/compare.py   # about 10 seconds
 - **Repeats can be used without the harm seen in Step 3.** TF-IDF counts every repeat in full and scored 0.865. BM25 also counts repeats, but lets them level off, and scored 0.952.
 - **It does not yet show that levelling off is the reason.** BM25 also handles length and rarity differently from TF-IDF. Part B changes the settings one at a time to look at this.
 - **The lead over the best mix is small.** It comes from 30 questions won and 15 lost. BM25 is not better on every question, and Step 7 will check whether a gap like this could be luck.
+
+## Part B results: choosing the settings
+
+```bash
+python 06_bm25/choose_settings.py   # a few seconds
+```
+
+Recall@1 on the first 500 questions:
+
+| k1 | b = 0 | b = 0.25 | b = 0.5 | b = 0.75 | b = 1 |
+|---|---|---|---|---|---|
+| 0 (ignore repeats) | 0.936 | 0.936 | 0.936 | 0.936 | 0.936 |
+| 0.5 | 0.940 | 0.940 | **0.942** | 0.940 | 0.942 |
+| 1.5 | 0.928 | 0.930 | 0.932 | 0.938 (usual) | 0.936 |
+| 3 | 0.916 | 0.924 | 0.928 | 0.930 | 0.934 |
+| 10 (repeats barely level off) | 0.882 | 0.888 | 0.888 | 0.892 | 0.880 |
+
+Two pairs tied for first. The tie rule took `k1 = 0.5` with `b = 0.5`, which is nearer the usual settings.
+
+Then both were scored once on the other 500 questions:
+
+| Settings | Recall@1 on the second half |
+|---|---|
+| Chosen: k1 = 0.5, b = 0.5 | 0.954 |
+| **Usual: k1 = 1.5, b = 0.75** | **0.966** |
+
+**The expectation was wrong.** The chosen pair was expected to win by less than 1 point. It lost by 1.2 points: 2 questions won and 8 lost.
+
+**What it shows**
+
+- **The best score on the questions used for choosing was partly luck.** The chosen pair led by 0.4 points there, which is 2 questions out of 500, and the lead did not carry over.
+- **Repeats have to level off.** With `k1 = 10` they barely do, and recall@1 drops to about 0.89 at every `b`. This is the harm Step 3 found.
+- **Once they level off, counting them adds little.** Ignoring repeats completely scores 0.936, and the best setting scores 0.942. On these questions, most of the benefit comes from not over-counting repeats, not from counting them.
+- **Length matters most when repeats count a lot.** With `k1 = 3`, going from `b = 0` to `b = 1` adds 1.8 points. With `k1 = 0.5` it adds 0.2.
