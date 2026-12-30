@@ -214,3 +214,28 @@ def test_tied_settings_go_to_the_pair_nearest_the_usual_one():
     choose = step("06_bm25/choose_settings.py").choose
     assert choose({(0, 0): 0.9, (1.5, 0.5): 0.9, (10, 1): 0.8}) == (1.5, 0.5)
     assert choose({(0, 0): 0.91, (1.5, 0.75): 0.9}) == (0, 0)
+
+
+def test_splits_choose_on_one_half_and_check_on_the_other():
+    splits = step("06_bm25/many_splits.py")
+    usual, other = (1.5, 0.75), (0.5, 0.5)
+    # Right for 75% of questions against 50%, so the other pair should lead on both halves.
+    places = {usual: [1, 2] * 200, other: [1, 1, 1, 2] * 100}
+    pair, chosen_half, other_half = splits.try_split(places, seed=0)
+    assert pair == other
+    assert np.isclose((chosen_half + other_half) / 2, 0.25)  # together they cover everyone once
+    assert splits.try_split(places, seed=0) == (pair, chosen_half, other_half)
+
+
+def test_choosing_among_equals_looks_like_a_win_only_on_the_first_half():
+    """Every pair is right half the time, so any lead is luck. Fresh answers for each split."""
+    splits = step("06_bm25/many_splits.py")
+    rng = np.random.default_rng(0)
+    settings = [(k1, b) for k1 in (0, 0.5, 1.5, 3) for b in (0, 0.5, 0.75)]
+    leads = []
+    for seed in range(300):
+        places = {s: rng.integers(1, 3, 400).tolist() for s in settings}
+        leads.append(splits.try_split(places, seed)[1:])
+    first, second = np.mean(leads, axis=0)
+    assert first > 0.03
+    assert abs(second) < 0.01

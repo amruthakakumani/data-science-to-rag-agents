@@ -94,3 +94,22 @@ Then both were scored once on the other 500 questions:
 - **Repeats have to level off.** With `k1 = 10` they barely do, and recall@1 drops to about 0.89 at every `b`. This is the harm Step 3 found.
 - **Once they level off, counting them adds little.** Ignoring repeats completely scores 0.936, and the best setting scores 0.942. On these questions, most of the benefit comes from not over-counting repeats, not from counting them.
 - **Length matters most when repeats count a lot.** With `k1 = 3`, going from `b = 0` to `b = 1` adds 1.8 points. With `k1 = 0.5` it adds 0.2.
+
+## Was the split just unlucky? (exploratory)
+
+```bash
+python 06_bm25/many_splits.py   # a few seconds
+```
+
+Decided after seeing Part B, so this is a check and not part of the plan. It repeats Part B on 1,000 random halves of the same questions.
+
+| Chosen pair minus usual pair | Average |
+|---|---|
+| On the half used for choosing | +0.21 points |
+| On the other half | **−0.25 points** |
+
+- **Part B's split was on the unlucky side, but its direction was typical.** A loss of 1.2 points or more came up in 96 of the 1,000 splits.
+- **Tuning never paid off.** On the other half, the chosen pair was the same as the usual one or tied with it 631 times, worse 369 times, and better 0 times.
+- **The usual settings are already close to the best here.** On all 1,000 questions they score 0.952. The best of the 25 pairs scores 0.953, which is 1 question more.
+
+The 1,000 splits reuse the same 1,000 questions, so they are not 1,000 separate experiments. They show how much the split matters, not how BM25 would do on new data.
