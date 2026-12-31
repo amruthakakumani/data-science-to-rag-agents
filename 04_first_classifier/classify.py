@@ -41,7 +41,8 @@ def train(x, y, steps=300, rate=5.0, penalty=1e-3):
     return weights, bias
 
 
-def run(rows, n_test=200, seed=0):
+def predict(rows, n_test=200, seed=0):
+    """Train on one part. Return true and predicted answers for both parts, training first."""
     order = np.random.default_rng(seed).permutation(len(rows))
     test, training = order[:n_test], order[n_test:]
     texts = [r["question"] + " " + r["abstract"] for r in rows]
@@ -53,13 +54,18 @@ def run(rows, n_test=200, seed=0):
     weights, bias = train(x_train, y[training])
     predicted = (x_test @ weights + bias).argmax(axis=1)
     refit = (x_train @ weights + bias).argmax(axis=1)
-    most_common = Counter(y[training].tolist()).most_common(1)[0][0]
+    return y[training], refit, y[test], predicted
+
+
+def run(rows, n_test=200, seed=0):
+    training, refit, test, predicted = predict(rows, n_test, seed)
+    most_common = Counter(training.tolist()).most_common(1)[0][0]
     return {
-        "training accuracy": float((refit == y[training]).mean()),
-        "test accuracy": float((predicted == y[test]).mean()),
-        "always-yes accuracy": float((y[test] == most_common).mean()),
+        "training accuracy": float((refit == training).mean()),
+        "test accuracy": float((predicted == test).mean()),
+        "always-yes accuracy": float((test == most_common).mean()),
         "test predictions": {label: int((predicted == i).sum()) for i, label in enumerate(LABELS)},
-        "test answers": {label: int((y[test] == i).sum()) for i, label in enumerate(LABELS)},
+        "test answers": {label: int((test == i).sum()) for i, label in enumerate(LABELS)},
     }
 
 

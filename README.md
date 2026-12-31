@@ -12,7 +12,7 @@ Two tracks, built up one small step at a time from plain Python to an AI agent. 
 | 4 | [First answer classifier](04_first_classifier) | | 54.5% on new questions, barely above "always yes" (52.5%) |
 | 5 | [Cross-validation](05_cross_validation) | | Over 50 splits, even the best setting beats "always yes" by only 0.2 points |
 | 6 | | [BM25 search from scratch](06_bm25) | Right abstract first 95.2% of the time, the best so far. Tuning its settings did not help |
-| 7 | [Confidence intervals and significance tests](07_confidence) | | In progress: plan written, no results yet |
+| 7 | [Confidence intervals and significance tests](07_confidence) | | In progress: search scores could move by 1 to 2 points, the classifier's by 7 |
 | 8 | | Splitting documents into chunks | |
 | 9 | | Embeddings and vector search | |
 | 10 | Error analysis: where and why models fail | | |
@@ -34,6 +34,7 @@ pip install -r requirements.txt
 python 04_first_classifier/classify.py
 python 06_bm25/compare.py
 python 06_bm25/choose_settings.py
+python 07_confidence/earlier_scores.py
 pytest
 ```
 

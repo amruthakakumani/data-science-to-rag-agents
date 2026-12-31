@@ -1,6 +1,6 @@
 # Step 7: Could it be luck?
 
-**Status: in progress.** This plan was written before any interval or test was worked out in this project.
+**Status: in progress.** Part A is done. Parts B and C come next. The plan below was written before any interval or test was worked out in this project.
 
 **Question:** which of the differences found in Steps 2 to 6 are real, and which could be the luck of these particular questions?
 
@@ -62,3 +62,29 @@ How often the 95% interval held the true score, over 2,000 made-up tests of each
 **Why it fails there:** more than a third of such small tests contain no wrong answers at all. Drawing again from a list of right answers only gives right answers, so the interval says "exactly 100%". The bootstrap can only imitate variety that is already in the sample.
 
 **What to take from it:** a near-perfect score on a handful of examples proves very little, even with an interval attached.
+
+## Results, Part A: intervals for the earlier scores
+
+```bash
+python 07_confidence/earlier_scores.py   # about 25 seconds
+```
+
+| Search, 1,000 questions | Recall@1 (95% interval) | Recall@5 (95% interval) |
+|---|---|---|
+| Step 2: shared words | 0.884 (0.864 to 0.904) | 0.947 (0.932 to 0.961) |
+| Step 3: TF-IDF | 0.865 (0.844 to 0.885) | 0.972 (0.961 to 0.982) |
+| Step 3: best mix | 0.937 (0.921 to 0.951) | 0.974 (0.964 to 0.983) |
+| Step 6: BM25 | 0.952 (0.938 to 0.965) | 0.983 (0.975 to 0.991) |
+
+| Predicting the answer, 200 questions | Accuracy (95% interval) |
+|---|---|
+| Step 4: classifier | 0.545 (0.475 to 0.610) |
+| Always answering "yes" | 0.525 (0.455 to 0.595) |
+
+**The expectation held.** The search scores could move by about 1 to 2 points either way, and the classifier's by about 7.
+
+**What it shows**
+
+- **Step 4's test was too small for its question.** The classifier led by 2 points, but each score could move by 7. A real 2-point gain would be very hard to see with 200 questions.
+- **More questions help slowly.** Five times as many questions makes an interval only about half as wide, because its width shrinks with the square root of the number of questions.
+- **Overlapping intervals do not settle a comparison.** BM25's interval overlaps the best mix's, but both searches answered the same questions. A question that is hard for one is often hard for the other, so what counts is where they differ. Part B looks at that directly.

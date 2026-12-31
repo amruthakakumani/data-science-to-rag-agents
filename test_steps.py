@@ -260,3 +260,10 @@ def test_fast_intervals_agree_with_drawing_questions_one_by_one():
 def test_coverage_is_honest_in_a_large_test():
     coverage = step("07_confidence/check_interval.py").coverage
     assert 0.92 < coverage(0.5, 1000, tests=1000, draws=500) < 0.98
+
+
+def test_description_gives_the_score_its_interval_and_the_number_of_questions():
+    text = step("07_confidence/earlier_scores.py").describe("name", [True, False] * 50)
+    score, low, _, high = text.replace("(", "").replace(")", "").split()[1:5]
+    assert score == "0.500" and float(low) < 0.5 < float(high)
+    assert text.endswith("100 questions")
