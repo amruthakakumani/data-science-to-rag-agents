@@ -239,3 +239,24 @@ def test_choosing_among_equals_looks_like_a_win_only_on_the_first_half():
     first, second = np.mean(leads, axis=0)
     assert first > 0.03
     assert abs(second) < 0.01
+
+
+def test_bootstrap_interval_is_centred_and_narrows_with_more_questions():
+    interval = step("07_confidence/bootstrap.py").interval
+    small, large = interval([1, 0] * 50, draws=1000), interval([1, 0] * 5000, draws=1000)
+    assert small[0] < 0.5 < small[1] and large[0] < 0.5 < large[1]
+    # 100 times the questions makes the interval about 10 times narrower.
+    assert 8 < (small[1] - small[0]) / (large[1] - large[0]) < 12.5
+    assert interval([1] * 30) == (1, 1)
+
+
+def test_fast_intervals_agree_with_drawing_questions_one_by_one():
+    slow = step("07_confidence/bootstrap.py").interval([1] * 180 + [0] * 20, draws=20000)
+    fast = step("07_confidence/check_interval.py").fast_intervals
+    quick = fast(np.array([180]), 200, 20000, np.random.default_rng(1))
+    assert np.allclose(slow, quick.ravel(), atol=0.0051)  # one question out of 200
+
+
+def test_coverage_is_honest_in_a_large_test():
+    coverage = step("07_confidence/check_interval.py").coverage
+    assert 0.92 < coverage(0.5, 1000, tests=1000, draws=500) < 0.98

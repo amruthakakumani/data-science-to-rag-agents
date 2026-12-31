@@ -43,3 +43,22 @@ With five tests, the chance that at least one looks real by luck alone is higher
 
 - An interval only covers the luck of which questions were picked. It says nothing about the questions being unrealistically easy, which they are.
 - These comparisons were chosen after seeing the scores from Steps 2 to 6, so a small p-value here is weaker evidence than it would be for a comparison chosen in advance.
+
+## Results, Part A: does the interval work?
+
+```bash
+python 07_confidence/check_interval.py   # a few seconds
+```
+
+How often the 95% interval held the true score, over 2,000 made-up tests of each kind:
+
+| True score | 20 questions | 200 questions | 1,000 questions |
+|---|---|---|---|
+| 0.5 | 95.2% | 96.0% | 96.0% |
+| 0.95 | **63.7%** | 95.8% | 94.8% |
+
+**The expectation held.** With 200 or more questions the interval does what it says. With 20 questions and a true score of 0.95, it is wrong more than a third of the time.
+
+**Why it fails there:** more than a third of such small tests contain no wrong answers at all. Drawing again from a list of right answers only gives right answers, so the interval says "exactly 100%". The bootstrap can only imitate variety that is already in the sample.
+
+**What to take from it:** a near-perfect score on a handful of examples proves very little, even with an interval attached.
