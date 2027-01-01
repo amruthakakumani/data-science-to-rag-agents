@@ -35,6 +35,9 @@ Then put an interval on every search score from Steps 2, 3 and 6, and on Step 4'
 For each: the difference with a 95% interval, and a p-value from the coin-flip test. The counts of wins and losses were already published for 3, 4 and 5, so there are no blind predictions for those.
 *Expectation for 1 and 2:* TF-IDF is worse than shared words and the best mix is better, both with intervals that exclude zero.
 
+*Added on 1 January, before the test was written or run:* check the coin-flip test the way Part A checked the interval, on made-up comparisons where the truth is known. Two methods disagree on 5% of questions, close to the 4.5% for BM25 and the best mix. Their true gap is 0, 1.5 or 3 points, with 200, 500, 1,000 or 5,000 questions and 2,000 made-up comparisons of each kind. Count how often the p-value falls below 0.05.
+*Expectations:* with no true gap, at most 5% of comparisons (up to 6% allows for the luck of 2,000 tries), and well under 5% with 200 questions, because about 10 coins cannot give a result of exactly 5%. With a true gap of 1.5 points and 1,000 questions, about half are noticed (40% to 60%). With 200 questions, fewer than 1 in 5.
+
 **Part C, five tests at once**
 
 With five tests, the chance that at least one looks real by luck alone is higher than with one. Part C measures that and corrects for it.
