@@ -302,3 +302,18 @@ def test_coin_flips_rarely_raise_a_false_alarm_and_notice_a_large_gap():
     noticed = step("07_confidence/check_coin_flips.py").share_noticed
     assert noticed(0, 1000) < 0.06
     assert noticed(0.03, 5000) > 0.99
+
+
+def test_tuned_and_usual_settings_are_compared_on_the_second_half():
+    steps = step("07_confidence/compare_steps.py")
+    rng = np.random.default_rng(0)
+    words = [f"word{i}" for i in range(300)]
+    rows = []
+    for i in range(40):
+        text = rng.choice(words, 30).tolist()
+        answer = ("yes", "no")[i % 2]
+        rows.append({"question": " ".join(text[:4]), "abstract": " ".join(text), "answer": answer})
+    tuned, usual = steps.second_half(rows, half=20)
+    assert len(tuned) == len(usual) == 20
+    data = [r["question"] for r in rows], [r["abstract"] for r in rows]
+    assert usual == steps.bm25(*data)[20:]  # the questions not used for tuning

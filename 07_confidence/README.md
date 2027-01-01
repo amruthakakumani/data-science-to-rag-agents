@@ -1,6 +1,6 @@
 # Step 7: Could it be luck?
 
-**Status: in progress.** Part A is done. Parts B and C come next. The plan below was written before any interval or test was worked out in this project.
+**Status: in progress.** Parts A and B are done. Part C comes next. The plan below was written before any interval or test was worked out in this project, except for one dated addition.
 
 **Question:** which of the differences found in Steps 2 to 6 are real, and which could be the luck of these particular questions?
 
@@ -113,3 +113,29 @@ How often the test called a gap real (p below 0.05), over 2,000 made-up comparis
 - **So "not significant" does not mean "no difference".** It can also mean there were too few questions to tell.
 
 This is known as McNemar's test, from [Quinn McNemar's 1947 paper](https://doi.org/10.1007/BF02295996).
+
+## Results, Part B: which gaps could be luck?
+
+```bash
+python 07_confidence/compare_steps.py   # about 10 seconds
+```
+
+| Comparison | Gap in points (95% interval) | Won | Lost | p-value |
+|---|---|---|---|---|
+| TF-IDF against shared words | −1.9 (−4.3 to +0.6) | 69 | 88 | 0.15 |
+| **Best mix against shared words** | **+5.3 (+3.5 to +7.1)** | 71 | 18 | 0.00001 |
+| BM25 against best mix | +1.5 (+0.3 to +2.8) | 30 | 15 | 0.035 |
+| Tuned BM25 against usual BM25 | −1.2 (−2.6 to 0.0) | 2 | 8 | 0.11 |
+| Classifier against always "yes" | +2.0 (−1.5 to +5.5) | 8 | 4 | 0.39 |
+
+"Won" counts the questions only the first method got right, and "lost" those only the second did. The p-values are not yet corrected for running five tests. Part C does that.
+
+**One expectation held and one was wrong.** The best mix beats shared words, as expected. But TF-IDF was expected to be clearly worse than shared words, and its interval includes zero.
+
+**What it shows**
+
+- **Only one gap is beyond doubt so far:** the best mix over shared words. Luck alone would give a gap that large about once in 100,000 tries or less.
+- **BM25's lead is probably real, but not settled.** Luck would give a gap like 30 to 15 about 1 time in 28, and with five tests, one such result is not rare.
+- **Step 3's TF-IDF may not be worse than plain word counting.** The two searches disagree on 157 questions, so a 19-question gap is within reach of luck.
+- **The classifier has not been shown to beat always "yes".** It differs on 12 questions, which is too few to tell.
+- **The size of the gap is not the whole story.** TF-IDF's 1.9 points could be luck, while BM25's 1.5 are harder to explain that way, because BM25 and the best mix disagree on far fewer questions.
