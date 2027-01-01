@@ -267,3 +267,25 @@ def test_description_gives_the_score_its_interval_and_the_number_of_questions():
     score, low, _, high = text.replace("(", "").replace(")", "").split()[1:5]
     assert score == "0.500" and float(low) < 0.5 < float(high)
     assert text.endswith("100 questions")
+
+
+def test_coin_flips_match_the_exact_chance():
+    p_value = step("07_confidence/coin_flips.py").p_value
+    # Ten coins all landing the same way, either way: 2 in 1,024.
+    assert np.isclose(p_value(10, 0), 2 / 1024, atol=0.0006)
+    # Three or more of four heads, or three or more tails: 10 in 16.
+    assert np.isclose(p_value(3, 1), 10 / 16, atol=0.006)
+    assert p_value(1, 3) == p_value(3, 1)
+    assert p_value(5, 5) == 1 and p_value(0, 0) == 1
+
+
+def test_comparison_uses_only_the_questions_where_methods_differ():
+    coins = step("07_confidence/coin_flips.py")
+    ours = [True] * 50 + [True] * 12 + [False] * 2 + [False] * 36
+    theirs = [True] * 50 + [False] * 12 + [True] * 2 + [False] * 36
+    result = coins.compare(ours, theirs)
+    assert (result["won"], result["lost"]) == (12, 2)
+    assert np.isclose(result["gap"], 10) and 0 < result["low"] < 10 < result["high"]
+    # Adding questions that both get right must not change the p-value.
+    more = coins.compare(ours + [True] * 500, theirs + [True] * 500)
+    assert more["p"] == result["p"] < 0.05
