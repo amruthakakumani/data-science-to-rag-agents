@@ -91,3 +91,25 @@ python 07_confidence/earlier_scores.py   # about 25 seconds
 - **Step 4's test was too small for its question.** The classifier led by 2 points, but each score could move by 7. A real 2-point gain would be very hard to see with 200 questions.
 - **More questions help slowly.** Five times as many questions makes an interval only about half as wide, because its width shrinks with the square root of the number of questions.
 - **Overlapping intervals do not settle a comparison.** BM25's interval overlaps the best mix's, but both searches answered the same questions. A question that is hard for one is often hard for the other, so what counts is where they differ. Part B looks at that directly.
+
+## Results, Part B: does the coin-flip test work?
+
+```bash
+python 07_confidence/check_coin_flips.py   # about a second
+```
+
+How often the test called a gap real (p below 0.05), over 2,000 made-up comparisons of each kind, where the two methods disagree on 5% of questions:
+
+| True gap | 200 questions | 500 questions | 1,000 questions | 5,000 questions |
+|---|---|---|---|---|
+| None | 2.5% | 3.6% | 4.3% | 4.3% |
+| 1.5 points | 7.8% | 25.1% | 52.1% | 99.9% |
+| 3 points | 36.7% | 81.8% | 99.2% | 100.0% |
+
+**The expectations held.**
+
+- **It rarely raises a false alarm.** With no true gap, it called one real less than 5% of the time at every size.
+- **It misses real gaps in small tests.** A true gap of 1.5 points is noticed about half the time with 1,000 questions, and 1 time in 13 with 200.
+- **So "not significant" does not mean "no difference".** It can also mean there were too few questions to tell.
+
+This is known as McNemar's test, from [Quinn McNemar's 1947 paper](https://doi.org/10.1007/BF02295996).

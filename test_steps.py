@@ -289,3 +289,16 @@ def test_comparison_uses_only_the_questions_where_methods_differ():
     # Adding questions that both get right must not change the p-value.
     more = coins.compare(ours + [True] * 500, theirs + [True] * 500)
     assert more["p"] == result["p"] < 0.05
+
+
+def test_exact_count_agrees_with_flipping_coins():
+    exact = step("07_confidence/check_coin_flips.py").exact_p
+    flipped = step("07_confidence/coin_flips.py").p_value
+    for won, lost in [(30, 15), (2, 8), (0, 6), (7, 7), (0, 0)]:
+        assert np.isclose(exact(won, lost), flipped(won, lost), atol=0.006)
+
+
+def test_coin_flips_rarely_raise_a_false_alarm_and_notice_a_large_gap():
+    noticed = step("07_confidence/check_coin_flips.py").share_noticed
+    assert noticed(0, 1000) < 0.06
+    assert noticed(0.03, 5000) > 0.99
