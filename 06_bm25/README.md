@@ -63,7 +63,7 @@ python 06_bm25/compare.py   # about 10 seconds
 
 - **Repeats can be used without the harm seen in Step 3.** TF-IDF counts every repeat in full and scored 0.865. BM25 also counts repeats, but lets them level off, and scored 0.952.
 - **It does not yet show that levelling off is the reason.** BM25 also handles length and rarity differently from TF-IDF. Part B changes the settings one at a time to look at this.
-- **The lead over the best mix is small.** It comes from 30 questions won and 15 lost. BM25 is not better on every question, and Step 7 will check whether a gap like this could be luck.
+- **The lead over the best mix is small.** It comes from 30 questions won and 15 lost. BM25 is not better on every question, and [Step 7](../07_confidence) found that a gap like this could be luck.
 
 ## Part B results: choosing the settings
 

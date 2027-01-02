@@ -1,6 +1,8 @@
 # Step 7: Could it be luck?
 
-**Status: in progress.** Parts A and B are done. Part C comes next. The plan below was written before any interval or test was worked out in this project, except for one dated addition.
+**Answer:** of five gaps tested, one is clearly real. Step 3's best mix beats counting shared words by 5.3 points. BM25's 1.5-point lead over that mix could still be luck once the other four tests are taken into account.
+
+The plan below was written before any interval or test was worked out in this project, except for two dated additions.
 
 **Question:** which of the differences found in Steps 2 to 6 are real, and which could be the luck of these particular questions?
 
@@ -150,3 +152,51 @@ python 07_confidence/compare_steps.py   # about 10 seconds
 - **Step 3's TF-IDF may not be worse than plain word counting.** The two searches disagree on 157 questions, so a 19-question gap is within reach of luck.
 - **The classifier has not been shown to beat always "yes".** It differs on 12 questions, which is too few to tell.
 - **The size of the gap is not the whole story.** TF-IDF's 1.9 points could be luck, while BM25's 1.5 are harder to explain that way, because BM25 and the best mix disagree on far fewer questions.
+
+## Results, Part C: five chances to be lucky
+
+```bash
+python 07_confidence/five_tests.py   # about 15 seconds
+```
+
+10,000 made-up rounds of five comparisons:
+
+| | At least one false alarm, when no gap is real | BM25's gap noticed, when it is real |
+|---|---|---|
+| No correction | **16.0%** | 56.5% |
+| Divide the limit (Bonferroni) | 2.8% | 31.4% |
+| Holm's method | 2.8% | 31.6% |
+
+**The expectations held.** Without a correction, about 1 round in 6 finds something that is not there. Either correction brings that well below 5%. The price is that a real gap like BM25's is noticed about a third of the time instead of a little over half.
+
+The same corrections on the five real comparisons:
+
+| Comparison | p-value | After Bonferroni | After Holm | Could it be luck? |
+|---|---|---|---|---|
+| **Best mix against shared words** | 0.00000001 | 0.00000006 | 0.00000006 | **No** |
+| BM25 against best mix | 0.036 | 0.18 | 0.14 | Yes |
+| Tuned BM25 against usual BM25 | 0.11 | 0.55 | 0.33 | Yes |
+| TF-IDF against shared words | 0.15 | 0.75 | 0.33 | Yes |
+| Classifier against always "yes" | 0.39 | 1.00 | 0.39 | Yes |
+
+The p-values are counted exactly here, so they can differ slightly from Part B's coin flips (0.0357 against 0.0352 for BM25).
+
+## What this step shows
+
+- **One of the five gaps stands up:** the best mix really is better than counting shared words.
+- **BM25's lead over the best mix does not.** Alone, it passed the usual test. As one of five, it is no longer convincing. That does not mean the two are equal: a test this strict would notice a real gap of that size only about a third of the time.
+- **A correction is a trade.** Fewer false alarms means more real gaps missed. More questions is the only way to reduce both.
+- **Which search to use is still a fair choice.** BM25 scored highest, so there is no reason to avoid it. What the evidence does not support is paying a lot to switch from the best mix.
+
+## Weakness
+
+- The made-up rounds treat the five comparisons as separate. The real ones share questions and searches. Both corrections still work in that case, but the 16% could be different.
+- The comparisons were chosen after seeing the scores, so even the corrected p-values are a little too kind.
+- BM25's much larger lead over plain TF-IDF (93 questions won, 6 lost) was not one of the five planned tests. It is more lopsided than the one gap that passed.
+- Nothing here fixes the questions themselves. Each was written from its own abstract, so every score is higher than it would be on real questions.
+
+Holm's method is from Sture Holm's 1979 paper, "A Simple Sequentially Rejective Multiple Test Procedure", in the Scandinavian Journal of Statistics.
+
+## Next
+
+Every search so far treats an abstract as one block of text. Step 8 splits the abstracts into smaller pieces and measures whether that helps. Its comparisons will use the intervals and tests from this step.
