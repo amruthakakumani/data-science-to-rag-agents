@@ -317,3 +317,21 @@ def test_tuned_and_usual_settings_are_compared_on_the_second_half():
     assert len(tuned) == len(usual) == 20
     data = [r["question"] for r in rows], [r["abstract"] for r in rows]
     assert usual == steps.bm25(*data)[20:]  # the questions not used for tuning
+
+
+def test_corrections_by_hand():
+    five = step("07_confidence/five_tests.py")
+    assert np.allclose(five.bonferroni([0.01, 0.04, 0.5]), [0.03, 0.12, 1])
+    assert np.allclose(five.holm([0.04, 0.01, 0.5]), [0.08, 0.03, 0.5])
+    # 0.03 alone would become 0.03, but it may not overtake the smaller 0.02, now 0.04.
+    assert np.allclose(five.holm([0.03, 0.02]), [0.04, 0.04])
+
+
+def test_holm_controls_false_alarms_and_never_notices_less_than_bonferroni():
+    five = step("07_confidence/five_tests.py")
+    nothing = five.simulate(rounds=3000)
+    alarms = {name: seen.any(axis=1).mean() for name, seen in nothing.items()}
+    assert alarms["no correction"] > 0.1 and alarms["Holm"] < 0.06
+    real = five.simulate(five.TRULY_BETTER, rounds=500)
+    assert (real["Holm"] >= real["Bonferroni"]).all()
+    assert (real["no correction"] >= real["Holm"]).all()

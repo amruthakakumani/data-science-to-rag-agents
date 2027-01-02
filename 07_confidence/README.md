@@ -42,6 +42,17 @@ For each: the difference with a 95% interval, and a p-value from the coin-flip t
 
 With five tests, the chance that at least one looks real by luck alone is higher than with one. Part C measures that and corrects for it.
 
+*Added on 2 January, before Part C was run:* two ways to correct are compared.
+
+- **Divide the limit:** with five tests, ask for p below 0.05 / 5 = 0.01 in each. This is the Bonferroni correction.
+- **Holm's method:** sort the p-values. The smallest must be below 0.05 / 5, the next below 0.05 / 4, and so on, stopping at the first that fails. It gives the same protection and never notices fewer real gaps.
+
+Make up 10,000 rounds of five comparisons. In each, the number of questions where the two methods differ is the real one from Part B (157, 89, 45, 10 and 12).
+1. *If no gap is real:* how often does at least one of the five look real? *Expectation:* between 12% and 22% without a correction. It would be 23% if each test were wrong exactly 1 time in 20, but coin counts make each one a little stricter. With either correction, at most 5%.
+2. *If only the best mix and BM25 are truly better, by the gaps measured in Part B:* how often is BM25's gap noticed? *Expectation:* about half the time without a correction and about a third with Holm's method.
+
+Then apply both corrections to the five real p-values. Those are published above, so what happens to them can already be worked out by hand.
+
 **Known limits, stated in advance**
 
 - An interval only covers the luck of which questions were picked. It says nothing about the questions being unrealistically easy, which they are.
